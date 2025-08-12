@@ -79,7 +79,8 @@ public class FmodManager
             // Likewise, the default real channel count is 32,
             // but we increase it to 64.
             EnsureOk(system.setSoftwareChannels(64));
-            EnsureOk(system.init(128, FMOD.INITFLAGS.NORMAL, 
+            ListAllAudioDevices();
+            EnsureOk(system.init(128, FMOD.INITFLAGS.NORMAL,
                 IntPtr.Zero));
         }
 
@@ -89,6 +90,69 @@ public class FmodManager
         EnsureOk(system.createChannelGroup("Keysound",
             out keysoundGroup));
         EnsureOk(system.createChannelGroup("SFX", out sfxGroup));
+    }
+
+    private void ListAllAudioDevices()
+    {
+        // save current output type and restore it later
+        FMOD.OUTPUTTYPE originalOutputType;
+        EnsureOk(system.getOutput(out originalOutputType));
+
+        var outputTypes = new FMOD.OUTPUTTYPE[]
+        {
+        FMOD.OUTPUTTYPE.WASAPI,
+        FMOD.OUTPUTTYPE.ASIO,
+        };
+
+        foreach (var outputType in outputTypes)
+        {
+            Debug.Log($"--- Devices for {outputType} ---");
+
+            // switch output type to list devices
+            try
+            {
+                EnsureOk(system.setOutput(outputType));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Failed to set output to {outputType}: {e.Message}");
+                continue;
+            }
+
+            int driverCount;
+
+            try
+            {
+                EnsureOk(system.getNumDrivers(out driverCount));
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Failed to get driver count for {outputType}: {e.Message}");
+                continue;
+            }
+
+            for (int i = 0; i < driverCount; i++)
+            {
+                string name;
+                Guid guid;
+                int systemRate;
+                FMOD.SPEAKERMODE speakerMode;
+                int speakerChannels;
+
+                try
+                {
+                    EnsureOk(system.getDriverInfo(i, out name, 255, out guid, out systemRate, out speakerMode, out speakerChannels));
+                    Debug.Log($"{outputType} Device {i}: {name} ({systemRate} Hz, {speakerMode}, {speakerChannels} channels)");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning($"Failed to get info for device {i} under {outputType}: {e.Message}");
+                }
+            }
+        }
+
+        // restore output type
+        EnsureOk(system.setOutput(originalOutputType));
     }
 
     public bool useASIO
@@ -199,7 +263,7 @@ public class FmodManager
         // can't disable it.
         var samplesSize = audioClip.samples * audioClip.channels;
         var samples = new float[samplesSize];
-        audioClip.GetData(samples, 0);  
+        audioClip.GetData(samples, 0);
         var bytesLength = (uint)(samplesSize * sizeof(float));
 
         // Some extra information when creating a sound.
