@@ -289,6 +289,7 @@ optionsPanel.Initialize = function()
             table.insert(audioDriverChoices, device.GetDisplayName())
         end
         audioDriverDropdown.choices = audioDriverChoices
+        audioDriverDropdown.index = tm.options.audioDriverIndex
         audioDriverDropdown.RegisterCallback(eventType.ChangeString, function(element, event)
             tm.options.ApplyAudioDriver(audioDriverDropdown.index)
         end)

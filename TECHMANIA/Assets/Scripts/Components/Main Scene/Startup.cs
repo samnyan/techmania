@@ -46,9 +46,9 @@ public class Startup : MonoBehaviour
         Options.instance.SetDefaultResolutionIfInvalid();
         Options.instance.ApplyGraphicSettings();
         audioManager.ApplyVolume();
-        Options.instance.ApplyAsio();
+        Options.instance.ApplyAudioDriver();
         LoadRuleset();
-        
+
         L10n.Initialize(stringTable.text, L10n.Instance.System);
         L10n.SetLocale(Options.instance.locale, L10n.Instance.System);
 

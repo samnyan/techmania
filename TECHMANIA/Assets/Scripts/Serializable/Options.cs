@@ -61,6 +61,7 @@ public class Options : OptionsBase
     public int numAudioBuffers;
     public bool useAsio;
     public string audioDriverName;
+    public int audioDriverIndex;
 
     // Appearance
 
@@ -385,6 +386,7 @@ public class Options : OptionsBase
             useAsio = false;
         }
         audioDriverName = driver.name;
+        audioDriverIndex = index;
 
         FmodManager.instance.SetOutputDriver(driver);
     }
@@ -392,13 +394,15 @@ public class Options : OptionsBase
     public void ApplyAudioDriver()
     {
         var drivers = FmodManager.instance.drivers;
-        FmodAudioDriver driver = drivers.Find(d => d.name == audioDriverName && (useAsio ? d.outputType == FMOD.OUTPUTTYPE.ASIO : d.outputType != FMOD.OUTPUTTYPE.ASIO));
-        if (driver != null)
+        int index = drivers.FindIndex(d => d.name == audioDriverName && (useAsio ? d.outputType == FMOD.OUTPUTTYPE.ASIO : d.outputType != FMOD.OUTPUTTYPE.ASIO));
+        if (index >= 0)
         {
-            FmodManager.instance.SetOutputDriver(driver);
+            FmodManager.instance.SetOutputDriver(drivers[index]);
+            audioDriverIndex = index;
         }
         else
         {
+            audioDriverIndex = 0;
             ApplyAsio();
         }
     }
