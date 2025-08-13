@@ -177,6 +177,12 @@ public class FmodManager
         }
     }
 
+    public void SetOutputDriver(FmodAudioDriver driver)
+    {
+        EnsureOk(system.setOutput(driver.outputType));
+        EnsureOk(system.setDriver(driver.id));
+    }
+
     public FMOD.Channel Play(FMOD.Sound sound, ChannelGroupType group,
         bool paused = true)
     {

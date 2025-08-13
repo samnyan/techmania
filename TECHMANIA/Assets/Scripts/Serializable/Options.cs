@@ -44,7 +44,7 @@ public class Options : OptionsBase
 
     // Graphics
 
-    public int width; 
+    public int width;
     public int height;
     public uint refreshRateNumerator;
     public uint refreshRateDenominator;
@@ -60,6 +60,7 @@ public class Options : OptionsBase
     public int audioBufferSize;
     public int numAudioBuffers;
     public bool useAsio;
+    public string audioDriverName;
 
     // Appearance
 
@@ -133,7 +134,7 @@ public class Options : OptionsBase
 
     [NonSerialized]
     [MoonSharp.Interpreter.MoonSharpHidden]
-    public Dictionary<string, PerTrackOptions> 
+    public Dictionary<string, PerTrackOptions>
         inMemoryPerTrackOptions;
     [MoonSharp.Interpreter.MoonSharpHidden]
     public Dictionary<string, PerTrackOptions> perTrackOptions;
@@ -180,6 +181,7 @@ public class Options : OptionsBase
         audioBufferSize = 1024;
         numAudioBuffers = 4;
         useAsio = false;
+        audioDriverName = "";
 
         locale = L10n.kDefaultLocale;
         noteSkin = "Default";
@@ -237,7 +239,7 @@ public class Options : OptionsBase
         InitPerTrackOptionsAfterDeserialize();
     }
 
-    public void ResetCustomDataLocation ()
+    public void ResetCustomDataLocation()
     {
         Debug.Log("Resetting custom data location.");
         customDataLocation = false;
@@ -369,6 +371,36 @@ public class Options : OptionsBase
     public void ApplyAsio()
     {
         FmodManager.instance.useASIO = useAsio;
+    }
+
+    public void ApplyAudioDriver(int index)
+    {
+        var driver = FmodManager.instance.drivers[index];
+        if (driver.outputType == FMOD.OUTPUTTYPE.ASIO)
+        {
+            useAsio = true;
+        }
+        else
+        {
+            useAsio = false;
+        }
+        audioDriverName = driver.name;
+
+        FmodManager.instance.SetOutputDriver(driver);
+    }
+
+    public void ApplyAudioDriver()
+    {
+        var drivers = FmodManager.instance.drivers;
+        FmodAudioDriver driver = drivers.Find(d => d.name == audioDriverName && (useAsio ? d.outputType == FMOD.OUTPUTTYPE.ASIO : d.outputType != FMOD.OUTPUTTYPE.ASIO));
+        if (driver != null)
+        {
+            FmodManager.instance.SetOutputDriver(driver);
+        }
+        else
+        {
+            ApplyAsio();
+        }
     }
 
     public static float VolumeValueToDb(int volumePercent)
@@ -560,8 +592,8 @@ public class EditorOptions
 [Serializable]
 public class Modifiers
 {
-    public static Modifiers instance 
-    { 
+    public static Modifiers instance
+    {
         get { return Options.instance.modifiers; }
     }
 
@@ -741,7 +773,7 @@ public class TrackFilter
         KMLevel
     };
     public enum SortOrder
-    { 
+    {
         Ascending,
         Descending
     };
@@ -758,7 +790,7 @@ public class TrackFilter
 
     public static TrackFilter instance
     {
-        get 
+        get
         {
             // return Options.instance.trackFilter;
             return null;
@@ -1011,7 +1043,7 @@ public class OptionsV2 : OptionsBase
 
         foreach (PerTrackOptionsWithGuid o in perTrackOptions)
         {
-            upgraded.inMemoryPerTrackOptions.Add(o.trackGuid, 
+            upgraded.inMemoryPerTrackOptions.Add(o.trackGuid,
                 o.DropGuid());
             upgraded.perTrackOptions.Add(o.trackGuid, o.DropGuid());
         }
