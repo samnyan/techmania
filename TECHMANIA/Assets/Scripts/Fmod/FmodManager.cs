@@ -12,9 +12,11 @@ public class FmodManager
     static FmodManager()
     {
         instance = new FmodManager();
+        instance.drivers = new List<FmodAudioDriver>();
     }
 
     public static FMOD.System system { get; private set; }
+    public List<FmodAudioDriver> drivers { get; private set; }
 
     public void Update()
     {
@@ -94,6 +96,8 @@ public class FmodManager
 
     private void ListAllAudioDevices()
     {
+        drivers.Clear();
+
         // save current output type and restore it later
         FMOD.OUTPUTTYPE originalOutputType;
         EnsureOk(system.getOutput(out originalOutputType));
@@ -142,6 +146,9 @@ public class FmodManager
                 try
                 {
                     EnsureOk(system.getDriverInfo(i, out name, 255, out guid, out systemRate, out speakerMode, out speakerChannels));
+                    var d = new FmodAudioDriver(i, name, guid, systemRate, speakerMode, speakerChannels, outputType);
+                    drivers.Add(d);
+
                     Debug.Log($"{outputType} Device {i}: {name} ({systemRate} Hz, {speakerMode}, {speakerChannels} channels)");
                 }
                 catch (Exception e)

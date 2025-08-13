@@ -24,6 +24,11 @@ public class AudioManager : MonoBehaviour
         FmodManager.instance.Update();
     }
 
+    public List<FmodAudioDriver> GetAudioDrivers()
+    {
+        return FmodManager.instance.drivers;
+    }
+
     private FmodChannelWrap PlaySound(FmodManager.ChannelGroupType group,
         FmodSoundWrap sound,
         float startTime, int volumePercent, int panPercent)
@@ -32,7 +37,7 @@ public class AudioManager : MonoBehaviour
         {
             return null;
         }
-        
+
         int startSample = Mathf.FloorToInt(
             startTime * sound.frequency);
         FmodChannelWrap channel = FmodManager.instance.Play(
@@ -62,7 +67,7 @@ public class AudioManager : MonoBehaviour
     {
         if (sound == null) return null;
 
-        FmodManager.ChannelGroupType group = hiddenLane ? 
+        FmodManager.ChannelGroupType group = hiddenLane ?
             FmodManager.ChannelGroupType.Music :
             FmodManager.ChannelGroupType.Keysound;
         return PlaySound(group, sound, startTime,
