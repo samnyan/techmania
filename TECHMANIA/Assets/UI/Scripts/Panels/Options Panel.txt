@@ -269,8 +269,13 @@ optionsPanel.Initialize = function()
     local asio = panel.Q("asio")
     local asioExplanation = panel.Q("asio-explanation")
     local dividerUnderAsio = panel.Q("advanced-audio-divider")
+
+    
+    local audioDriverDropdown = panel.Q("audio-device").Q("dropdown")
+
     if (platform == "Windows") then
         asio.display = true
+        audioDriverDropdown.display = true
         asioExplanation.display = true
         dividerUnderAsio.display = true
         local asioToggle = asio.Q("track")
@@ -278,8 +283,18 @@ optionsPanel.Initialize = function()
             tm.options.useAsio = not tm.options.useAsio
             local status = tm.options.ApplyAsio()
         end)
+
+        local audioDriverChoices = {}
+        for _, device in ipairs(tm.audio.GetAudioDrivers()) do
+            table.insert(audioDriverChoices, device.GetDisplayName())
+        end
+        audioDriverDropdown.choices = audioDriverChoices
+        audioDriverDropdown.RegisterCallback(eventType.ChangeString, function(element, event)
+            tm.options.ApplyAudioDriver(audioDriverDropdown.index)
+        end)
     else
         asio.display = false
+        audioDriverDropdown.display = false
         asioExplanation.display = false
         dividerUnderAsio.display = false
     end

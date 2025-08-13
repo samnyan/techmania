@@ -1064,6 +1064,10 @@
                     <ui:Label text="Use ASIO" display-tooltip-when-elided="true" name="label" class="text-body" />
                     <ui:Instance template="Toggle" name="toggle" />
                 </ui:VisualElement>
+                <ui:VisualElement name="audio-device" class="options-item">
+                    <ui:Label text="Audio Device" display-tooltip-when-elided="true" name="label" class="text-body" />
+                    <ui:Instance template="Dropdown" name="dropdown-template" class="no-mini-label" />
+                </ui:VisualElement>
                 <ui:VisualElement name="asio-explanation" class="options-item" style="padding-left: 100px; align-items: flex-start; height: auto; padding-bottom: 20px;">
                     <ui:Label text="After installing ASIO4ALL, you can enable ASIO to enjoy low latency audio.&#10;Make sure no application is playing any sound when turning this on." display-tooltip-when-elided="true" name="content" class="text-caption" style="white-space: normal; margin-top: -10px;" />
                 </ui:VisualElement>
