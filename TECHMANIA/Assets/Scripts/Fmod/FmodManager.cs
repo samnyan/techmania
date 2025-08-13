@@ -94,6 +94,12 @@ public class FmodManager
         EnsureOk(system.createChannelGroup("SFX", out sfxGroup));
     }
 
+    public void Dispose()
+    {
+        Debug.Log($"Dispose FMOD system.");
+        EnsureOk(system.release());
+    }
+
     private void ListAllAudioDevices()
     {
         drivers.Clear();

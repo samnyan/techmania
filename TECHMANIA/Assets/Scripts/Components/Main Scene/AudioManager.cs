@@ -139,4 +139,9 @@ public class AudioManager : MonoBehaviour
     {
         ResourceLoader.ClearAudioCache();
     }
+
+    private void OnApplicationQuit()
+    {
+        FmodManager.instance.Dispose();
+    }
 }
